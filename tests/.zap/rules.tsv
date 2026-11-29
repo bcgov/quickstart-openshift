@@ -1,0 +1,5 @@
+# ZAP full-scan rule overrides (picked up by bcgov/actions/scan-url).
+# Format: <plugin_id><TAB><IGNORE|INFO|WARN|FAIL><TAB><description>
+# 40025 (Proxy Disclosure): Caddy strips Server on normal and error responses (#2983);
+# remaining detection is the OpenShift Silver HAProxy router edge (- Unknown proxy).
+40025	IGNORE	Proxy Disclosure (OpenShift Silver HAProxy router edge)
