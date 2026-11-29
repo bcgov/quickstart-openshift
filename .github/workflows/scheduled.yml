@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Scan TEST URL
-        uses: bcgov/actions/scan-url@01c3fa1c94c8ccea526ce718b40d8a93bb0a2279 # v0.16.0
+        uses: bcgov/actions/scan-url@d26971cf8dd5c7349e732d0fd516f8d9cbac3627 # v0.17.0
         with:
           url: https://${{ github.event.repository.name }}-test.apps.silver.devops.gov.bc.ca
 
