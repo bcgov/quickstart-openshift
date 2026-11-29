@@ -1,4 +1,4 @@
-import * as prom from 'prom-client'
+import * as prom from '@prometheus-io/client'
 import promBundle from 'express-prom-bundle'
 const register = new prom.Registry()
 prom.collectDefaultMetrics({ register })
