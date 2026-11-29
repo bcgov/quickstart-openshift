@@ -37,6 +37,9 @@
 		header_up Host {http.reverse_proxy.upstream.hostport}
 		header_up X-Real-IP {remote_host}
 	}
+	handle_errors {
+		header -Server
+	}
 	header {
 		-Server
 		X-Frame-Options "SAMEORIGIN"
@@ -44,11 +47,13 @@
 		Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate"
 		X-Content-Type-Options "nosniff"
 		Strict-Transport-Security "max-age=31536000"
+		# style-src keeps 'unsafe-inline' because @bcgov/design-system-react-components injects <style> tags.
 		Content-Security-Policy "default-src 'self' https://*.gov.bc.ca;
 			script-src 'self' https://*.gov.bc.ca;
 			style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline';
 			font-src 'self' https://fonts.gstatic.com;
 			img-src 'self' data: https://fonts.googleapis.com https://www.w3.org https://*.gov.bc.ca https://*.tile.openstreetmap.org;
+			base-uri 'self';
 			frame-ancestors 'self';
 			form-action 'self';
 			block-all-mixed-content;
