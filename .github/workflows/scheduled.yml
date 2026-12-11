@@ -25,7 +25,7 @@ jobs:
         with:
           oc_namespace: ${{ vars.OC_NAMESPACE }}
           oc_server: ${{ vars.OC_SERVER }}
-          oc_token: ${{ secrets.OC_TOKEN }}
+          oc_token: ${{ secrets.oc_token }}
 
   schema-spy:
     name: SchemaSpy
@@ -72,6 +72,8 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     permissions:
+      actions: read
+      checks: read
       contents: read
       issues: write
       pull-requests: read
