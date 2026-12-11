@@ -1,0 +1,140 @@
+name: Config Audit
+
+# Weekly audit of repository deploy and security settings (bcgov/quickstart-openshift#3010).
+# Detection only — never wire this into a merge or release gate.
+
+on:
+  schedule:
+    - cron: "17 12 * * 1" # Mondays 04:17 PT / 05:17 PDT
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  audit:
+    name: Audit Deploy Settings
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - name: Check environment policies, reviewers, and secret scanning
+        env:
+          GH_TOKEN: ${{ secrets.CONFIG_AUDIT_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          findings=()
+          add_finding() {
+            findings+=("- $1")
+            echo "::warning::$1"
+          }
+
+          check_env_policy() {
+            local env_name="$1"
+            local require_reviewers="$2"
+            local tmp_body status
+            tmp_body="$(mktemp)"
+            status="$(curl -sS -o "${tmp_body}" -w "%{http_code}" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "${GITHUB_API_URL}/repos/${REPO}/environments/${env_name}")"
+
+            if [ "${status}" != "200" ]; then
+              rm -f "${tmp_body}"
+              add_finding "Environment \`${env_name}\` missing or unreadable (HTTP ${status})."
+              return
+            fi
+
+            if [ "${require_reviewers}" = "true" ]; then
+              local reviewer_count
+              reviewer_count="$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' "${tmp_body}")"
+              if [ "${reviewer_count}" -eq 0 ]; then
+                add_finding "Environment \`${env_name}\` has no required reviewers configured."
+              fi
+            fi
+
+            local protected_branches custom_policies
+            protected_branches="$(jq -r '.deployment_branch_policy.protected_branches // false' "${tmp_body}")"
+            custom_policies="$(jq -r '.deployment_branch_policy.custom_branch_policies // false' "${tmp_body}")"
+            rm -f "${tmp_body}"
+
+            if [ "${protected_branches}" != "true" ] && [ "${custom_policies}" != "true" ]; then
+              add_finding "Environment \`${env_name}\` has no deployment branch policy configured."
+              return
+            fi
+
+            if [ "${custom_policies}" = "true" ]; then
+              local policies_json count has_main_or_tag
+              policies_json="$(gh api --paginate "repos/${REPO}/environments/${env_name}/deployment-branch-policies?per_page=100" --jq '.branch_policies[]')"
+              count="$(printf '%s\n' "${policies_json}" | jq -s 'length')"
+              if [ "${count}" -eq 0 ]; then
+                add_finding "Environment \`${env_name}\` has custom branch policies enabled but no allowed patterns."
+                return
+              fi
+              if [ "${env_name}" = "prod" ]; then
+                has_main_or_tag="$(printf '%s\n' "${policies_json}" | jq -s 'any(.[]; .name == "main" or (.type == "tag" and (.name | startswith("v"))))')"
+                if [ "${has_main_or_tag}" != "true" ]; then
+                  add_finding "Environment \`prod\` deployment branch policies do not cover \`main\` or \`v*\` release tags."
+                fi
+              else
+                has_main_or_tag="$(printf '%s\n' "${policies_json}" | jq -s 'any(.[]; .name == "main")')"
+                if [ "${has_main_or_tag}" != "true" ]; then
+                  add_finding "Environment \`${env_name}\` deployment branch policies do not cover \`main\`."
+                fi
+              fi
+            fi
+          }
+
+          check_env_policy "test" "false"
+          check_env_policy "prod" "true"
+
+          repo_json="$(gh api "repos/${REPO}")"
+          has_sec="$(jq -r '.security_and_analysis != null' <<< "${repo_json}")"
+          if [ "${has_sec}" != "true" ]; then
+            add_finding "Repository \`security_and_analysis\` settings are not readable by \`GITHUB_TOKEN\`; secret scanning and push protection could not be verified."
+          else
+            ss_status="$(jq -r '.security_and_analysis.secret_scanning.status // "disabled"' <<< "${repo_json}")"
+            pp_status="$(jq -r '.security_and_analysis.secret_scanning_push_protection.status // "disabled"' <<< "${repo_json}")"
+            if [ "${ss_status}" != "enabled" ]; then
+              add_finding "Secret scanning is not enabled (status: \`${ss_status}\`)."
+            fi
+            if [ "${pp_status}" != "enabled" ]; then
+              add_finding "Secret scanning push protection is not enabled (status: \`${pp_status}\`)."
+            fi
+          fi
+
+          if [ "${#findings[@]}" -eq 0 ]; then
+            echo "Configuration audit passed: no drift detected."
+            echo "Configuration audit passed: no drift detected." >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+
+          report_body="$(printf '%s\n' \
+            "## Configuration Audit Drift Detected" \
+            "" \
+            "Run: ${RUN_URL}" \
+            "" \
+            "${findings[@]}")"
+
+          printf '%s\n' "${report_body}" >> "${GITHUB_STEP_SUMMARY}"
+          printf '%s\n' "${report_body}"
+
+          issue_title="chore: configuration audit drift detected"
+          existing_num="$(gh issue list --repo "${REPO}" --state open --search "in:title \"${issue_title}\"" --json number,title --jq '.[] | select(.title == "'"${issue_title}"'") | .number' | head -n 1)"
+          if [ -n "${existing_num}" ]; then
+            gh issue edit "${existing_num}" --repo "${REPO}" --body "${report_body}"
+          else
+            gh issue create --repo "${REPO}" --title "${issue_title}" --body "${report_body}"
+          fi
+
+          exit 1
