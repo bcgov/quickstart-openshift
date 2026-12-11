@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: write
       pages: write
-    uses: bcgov/quickstart-openshift-helpers/.github/workflows/.schema-spy.yml@a11ad3d1b9288fb40757c4314a62eb86ff227931 # v1.2.1
+    uses: bcgov/actions-openshift/.github/workflows/.schema-spy.yml@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
 
   # Run weekly DAST (OWASP ZAP by default; Nuclei is opt-in) against TEST and upload SARIF to Security tab
   zap:
