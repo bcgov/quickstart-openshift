@@ -80,3 +80,6 @@ jobs:
         with:
           needs: ${{ toJson(needs) }}
           title: Scheduled Results
+      - name: Notify on Failure
+        if: failure()
+        uses: bcgov/actions/workflow-notifier@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
