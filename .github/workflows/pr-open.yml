@@ -81,6 +81,9 @@ jobs:
     if: always()
     runs-on: ubuntu-slim
     timeout-minutes: 1
+    permissions:
+      actions: read
+      checks: read
     steps:
       - uses: bcgov/actions/workflow-results@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
         with:
