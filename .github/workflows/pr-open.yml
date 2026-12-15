@@ -38,6 +38,9 @@ jobs:
   deploys:
     name: Deploys (${{ github.event.number }})
     needs: [builds]
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/reusable-deploy.yml
     secrets:
       db_password: ${{ secrets.db_password }}
