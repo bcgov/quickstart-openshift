@@ -42,9 +42,26 @@ on:
 permissions: {}
 
 jobs:
+  guard:
+    name: Security Guard
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: bcgov/actions/security-guard@de4c0d6e74cdf72a2d543ac4dfa9d9c84891d860 # main (pre-release)
+        with:
+          target: ${{ inputs.target }}
+          environment: ${{ inputs.environment }}
+          tag: ${{ inputs.tag }}
+          oc_namespace: ${{ vars.OC_NAMESPACE }}
+
   init:
     name: Deploy (init)
     environment: ${{ inputs.environment }}
+    needs: [guard]
     outputs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     runs-on: ubuntu-26.04
