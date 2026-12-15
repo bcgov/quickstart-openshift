@@ -3,11 +3,16 @@ name: Merge
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '*.md'
-      - '.github/**'
-      - '.github/graphics/**'
-      - '!.github/workflows/**'
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'migrations/**'
+      - 'common/**'
+      - 'monitoring/**'
+      - '.github/workflows/merge.yml'
+      - '.github/workflows/reusable-deploy.yml'
+      - '.github/workflows/reusable-tests.yml'
+      - '!**/*.md'
   workflow_dispatch:
 
 concurrency:
