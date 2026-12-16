@@ -33,7 +33,7 @@ jobs:
       issues: write
     steps:
       - name: Keep the certificate valid
-        uses: bcgov/actions-openshift/cert-keeper@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+        uses: bcgov/actions-openshift/cert-keeper@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         with:
           hostname: ${{ vars.ROUTE_HOST }}
           route_name: ${{ github.event.repository.name }}-vanity-url
@@ -45,7 +45,7 @@ jobs:
 
       - name: Notify CODEOWNERS
         if: failure()
-        uses: bcgov/actions/workflow-notifier@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+        uses: bcgov/actions/workflow-notifier@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           title: "Cert Keeper failed"
           notify_author: "false"

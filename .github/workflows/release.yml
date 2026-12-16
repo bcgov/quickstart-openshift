@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: bcgov/actions-openshift/sysdig-monitor@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+      - uses: bcgov/actions-openshift/sysdig-monitor@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         with:
           sysdig_api_token: ${{ secrets.SYSDIG_API_TOKEN }}
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -114,10 +114,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      - uses: bcgov/actions/workflow-results@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           needs: ${{ toJson(needs) }}
           title: Release Results
       - name: Notify on Failure
         if: failure()
-        uses: bcgov/actions/workflow-notifier@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+        uses: bcgov/actions/workflow-notifier@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1

@@ -21,7 +21,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Clean up stale PR deployments
-        uses: bcgov/actions-openshift/pr-env-cleanup@28318bca9a41c2b87533eeac7079b9ed1d7e8e73 # v0.12.0
+        uses: bcgov/actions-openshift/pr-env-cleanup@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
         with:
           oc_namespace: ${{ vars.OC_NAMESPACE }}
           oc_server: ${{ vars.OC_SERVER }}
@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Scan TEST URL
-        uses: bcgov/actions/scan-url@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+        uses: bcgov/actions/scan-url@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           url: https://${{ github.event.repository.name }}-test.apps.silver.devops.gov.bc.ca
 
@@ -78,10 +78,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      - uses: bcgov/actions/workflow-results@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           needs: ${{ toJson(needs) }}
           title: Scheduled Results
       - name: Notify on Failure
         if: failure()
-        uses: bcgov/actions/workflow-notifier@92b2d30258fc67af14cdaa1b6ffddbf6dce86118 # v0.17.0
+        uses: bcgov/actions/workflow-notifier@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
