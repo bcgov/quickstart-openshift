@@ -33,7 +33,7 @@
     "@prisma/client": "^7.0.0",
     "@prometheus-io/client": "^0.16.1",
     "express-prom-bundle": "^9.0.0",
-    "helmet": "^8.0.0",
+    "helmet": "^9.0.0",
     "nest-winston": "^2.0.0",
     "pg": "^8.13.1",
     "reflect-metadata": "^0.2.2",
