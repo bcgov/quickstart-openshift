@@ -35,23 +35,12 @@ export default defineConfig({
     ignoreHTTPSErrors: process.env.CI === 'true' || process.env.E2E_IGNORE_HTTPS_ERRORS === 'true',
   },
 
-  /* Configure projects for major browsers */
+  /* Chromium only: Chrome is the only officially supported browser. Do not add Edge or Firefox without a policy change. */
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: baseURL,
-        launchOptions: process.env.CI === 'true'
-          ? { args: ['--no-sandbox', '--disable-setuid-sandbox'] }
-          : undefined,
-      },
-    },
-    {
-      name: 'Google Chrome',
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome',
         baseURL: baseURL,
         launchOptions: process.env.CI === 'true'
           ? { args: ['--no-sandbox', '--disable-setuid-sandbox'] }

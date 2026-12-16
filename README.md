@@ -552,7 +552,7 @@ Runs on pull request close or merge.
 Runs on merge to main branch. It does not run code scanning or penetration tests on TEST.
 
 * Zero-downtime* TEST deployment
-* Playwright end-to-end and integration tests against TEST (`.github/workflows/reusable-tests.yml`)
+* Playwright end-to-end (Chromium only; Chrome is the only supported browser) and integration tests against TEST (`.github/workflows/reusable-tests.yml`)
 * Zero-downtime* PROD deployment (the `prod` environment has no required reviewers, so a merge to `main` deploys PROD)
 * Labels successful deployment images as PROD
 * Sysdig email alerts synced to PROD (no-op if `SYSDIG_API_TOKEN` is unset)
