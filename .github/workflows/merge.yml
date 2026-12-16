@@ -33,7 +33,7 @@ jobs:
     steps:
       # Get PR number for squash merges to main
       - id: pr
-        uses: bcgov/action-get-pr@28b0adf8e4d40720d41f9c87356ce24b0a4bd6af # v0.3.1
+        uses: bcgov/actions/get-pr@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
   deploy-test:
     name: TEST Deploys (${{ needs.init.outputs.pr }})
     needs: [init]
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v7
       # 0.0.3 is the first version with __APP__ template substitution, which
       # monitoring/alerts/*.json depend on — don't downgrade this pin.
-      - uses: bcgov/actions-openshift/sysdig-monitor@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+      - uses: bcgov/actions-openshift/sysdig-monitor@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         with:
           sysdig_api_token: ${{ secrets.SYSDIG_API_TOKEN }}
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -125,10 +125,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           needs: ${{ toJson(needs) }}
           title: Merge Results
       - name: Notify on Failure
         if: failure()
-        uses: bcgov/actions/workflow-notifier@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+        uses: bcgov/actions/workflow-notifier@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0

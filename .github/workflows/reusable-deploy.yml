@@ -49,10 +49,8 @@ jobs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/action-deployer-openshift@e2d60eb9cacceb89c3b97d8dcf0a2c460eea5eab # v4.2.3
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         id: deploy
-        env:
-          DB_PASSWORD: ${{ secrets.db_password }}
         with:
           file: common/openshift.init.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -62,7 +60,7 @@ jobs:
           # POSTGRES_PASSWORD after first boot; restamping the Secret desyncs Flyway.
           # New NetworkPolicy names still apply; existing NP specs do not update.
           overwrite: false
-          parameters: -p DB_PASSWORD="$DB_PASSWORD"
+          parameters: -p DB_PASSWORD="${{ secrets.db_password }}"
             -p ZONE="${{ inputs.target }}"
             -p NAME="${{ github.event.repository.name }}"
           triggers: ${{ inputs.triggers }}
@@ -90,7 +88,7 @@ jobs:
     outputs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     steps:
-      - uses: bcgov/action-deployer-openshift@e2d60eb9cacceb89c3b97d8dcf0a2c460eea5eab # v4.2.3
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         id: deploy
         with:
           file: ${{ matrix.file }}
@@ -113,21 +111,18 @@ jobs:
     if: inputs.environment == 'prod'
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/action-deployer-openshift@e2d60eb9cacceb89c3b97d8dcf0a2c460eea5eab # v4.2.3
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         id: deploy
-        env:
-          S3_USER: ${{ secrets.s3_user }}
-          S3_PASSWORD: ${{ secrets.s3_password }}
         with:
           file: common/openshift.backup.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
           oc_server: ${{ vars.oc_server }}
           oc_token: ${{ secrets.oc_token }}
           overwrite: true
-          parameters: -p S3_BUCKET="${{ vars.S3_BUCKET }}"
+          parameters: -p S3_USER="${{ secrets.s3_user }}"
+            -p S3_PASSWORD="${{ secrets.s3_password }}"
+            -p S3_BUCKET="${{ vars.S3_BUCKET }}"
             -p S3_ENDPOINT="${{ vars.S3_ENDPOINT }}"
-            -p S3_USER="$S3_USER"
-            -p S3_PASSWORD="$S3_PASSWORD"
             -p ZONE="${{ inputs.target }}"
             -p NAME="${{ github.event.repository.name }}"
           triggers: ${{ inputs.triggers }}
