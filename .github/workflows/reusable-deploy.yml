@@ -49,10 +49,17 @@ jobs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
-        id: deploy
+      - name: Encode secret parameters
+        id: params
+        shell: bash
         env:
           DB_PASSWORD: ${{ secrets.db_password }}
+        run: |
+          encoded_db_password="$(printf '%s' "${DB_PASSWORD}" | sed -e 's/[\\"'\''[:space:]]/\\&/g')"
+          [ -n "${encoded_db_password}" ] && echo "::add-mask::${encoded_db_password}"
+          echo "db_password=${encoded_db_password}" >> "${GITHUB_OUTPUT}"
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
+        id: deploy
         with:
           file: common/openshift.init.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -62,7 +69,7 @@ jobs:
           # POSTGRES_PASSWORD after first boot; restamping the Secret desyncs Flyway.
           # New NetworkPolicy names still apply; existing NP specs do not update.
           overwrite: false
-          parameters: -p DB_PASSWORD="$DB_PASSWORD"
+          parameters: -p DB_PASSWORD=${{ steps.params.outputs.db_password }}
             -p ZONE="${{ inputs.target }}"
             -p NAME="${{ github.event.repository.name }}"
           triggers: ${{ inputs.triggers }}
@@ -113,11 +120,26 @@ jobs:
     if: inputs.environment == 'prod'
     runs-on: ubuntu-26.04
     steps:
-      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
-        id: deploy
+      - name: Encode secret parameters
+        id: params
+        shell: bash
         env:
           S3_USER: ${{ secrets.s3_user }}
           S3_PASSWORD: ${{ secrets.s3_password }}
+        run: |
+          encode_xargs() {
+            printf '%s' "$1" | sed -e 's/[\\"'\''[:space:]]/\\&/g'
+          }
+          encoded_s3_user="$(encode_xargs "${S3_USER}")"
+          encoded_s3_password="$(encode_xargs "${S3_PASSWORD}")"
+          [ -n "${encoded_s3_user}" ] && echo "::add-mask::${encoded_s3_user}"
+          [ -n "${encoded_s3_password}" ] && echo "::add-mask::${encoded_s3_password}"
+          {
+            echo "s3_user=${encoded_s3_user}"
+            echo "s3_password=${encoded_s3_password}"
+          } >> "${GITHUB_OUTPUT}"
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
+        id: deploy
         with:
           file: common/openshift.backup.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -126,8 +148,8 @@ jobs:
           overwrite: true
           parameters: -p S3_BUCKET="${{ vars.S3_BUCKET }}"
             -p S3_ENDPOINT="${{ vars.S3_ENDPOINT }}"
-            -p S3_USER="$S3_USER"
-            -p S3_PASSWORD="$S3_PASSWORD"
+            -p S3_USER=${{ steps.params.outputs.s3_user }}
+            -p S3_PASSWORD=${{ steps.params.outputs.s3_password }}
             -p ZONE="${{ inputs.target }}"
             -p NAME="${{ github.event.repository.name }}"
           triggers: ${{ inputs.triggers }}
