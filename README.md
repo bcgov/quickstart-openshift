@@ -566,7 +566,7 @@ Runs on merge to main branch. It does not run code scanning or penetration tests
 Runs on scheduled job (cronjob) or workflow dispatch.
 
 * Clean up stale PR deployments on OpenShift
-* Generate SchemaSpy documentation
+* Generate SchemaSpy documentation and publish to the `gh-pages` branch, served at `https://<owner>.github.io/<repo>/` when GitHub Pages is enabled (this repo: https://bcgov.github.io/quickstart-openshift/)
 * OWASP ZAP scan against TEST (Nuclei opt-in), with SARIF uploaded to the GitHub Security tab
 * k6 load tests against TEST
 
