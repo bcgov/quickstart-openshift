@@ -52,7 +52,7 @@
     "jsdom": "^31.0.0",
     "msw": "^3.0.0",
     "prettier": "^3.5.3",
-    "sass": "^1.85.1",
+    "sass": "^2.0.0",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.58.2",
     "vitest": "^5.0.0"
