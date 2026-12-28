@@ -19,7 +19,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: bcgov/actions/pr-validate@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+      - uses: bcgov/actions/pr-validate@68db312349ef446f5d833baa4dd89a39ed1e5e1b # v1.1.0
 
   results:
     name: Validate Results
@@ -31,6 +31,6 @@ jobs:
       actions: read
       checks: read
     steps:
-      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+      - uses: bcgov/actions/workflow-results@68db312349ef446f5d833baa4dd89a39ed1e5e1b # v1.1.0
         with:
           needs: ${{ toJson(needs) }}
