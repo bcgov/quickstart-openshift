@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Scan TEST URL
-        uses: bcgov/actions/scan-url@68db312349ef446f5d833baa4dd89a39ed1e5e1b # v1.1.0
+        uses: bcgov/actions/scan-url@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           url: https://${{ github.event.repository.name }}-test.apps.silver.devops.gov.bc.ca
 
@@ -78,10 +78,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      - uses: bcgov/actions/workflow-results@68db312349ef446f5d833baa4dd89a39ed1e5e1b # v1.1.0
+      - uses: bcgov/actions/workflow-results@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           needs: ${{ toJson(needs) }}
           title: Scheduled Results
       - name: Notify on Failure
         if: failure()
-        uses: bcgov/actions/workflow-notifier@68db312349ef446f5d833baa4dd89a39ed1e5e1b # v1.1.0
+        uses: bcgov/actions/workflow-notifier@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
