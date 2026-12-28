@@ -28,7 +28,7 @@ jobs:
     steps:
       # PR number for the release's commit (a squash merge to main)
       - id: pr
-        uses: bcgov/actions/get-pr@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        uses: bcgov/actions/get-pr@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
 
       - name: Check images
         env:
@@ -114,10 +114,10 @@ jobs:
       issues: write
       pull-requests: read
     steps:
-      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+      - uses: bcgov/actions/workflow-results@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           needs: ${{ toJson(needs) }}
           title: Release Results
       - name: Notify on Failure
         if: failure()
-        uses: bcgov/actions/workflow-notifier@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        uses: bcgov/actions/workflow-notifier@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0

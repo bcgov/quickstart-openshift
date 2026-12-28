@@ -15,6 +15,7 @@ jobs:
     name: Builds
     permissions:
       attestations: write
+      contents: read
       id-token: write
       packages: write
     runs-on: ubuntu-26.04
@@ -23,7 +24,7 @@ jobs:
         package: [backend, frontend, migrations]
     timeout-minutes: 10
     steps:
-      - uses: bcgov/actions/builder@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+      - uses: bcgov/actions/builder@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           package: ${{ matrix.package }}
           # The PR tag is mutable (reused every push) and is what merge.yml
@@ -92,6 +93,6 @@ jobs:
       actions: read
       checks: read
     steps:
-      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+      - uses: bcgov/actions/workflow-results@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           needs: ${{ toJson(needs) }}

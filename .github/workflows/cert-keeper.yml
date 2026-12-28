@@ -45,7 +45,7 @@ jobs:
 
       - name: Notify CODEOWNERS
         if: failure()
-        uses: bcgov/actions/workflow-notifier@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
+        uses: bcgov/actions/workflow-notifier@0517d370207236f6552f6967916985c9c8f3b30d # v1.1.0
         with:
           title: "Cert Keeper failed"
           notify_author: "false"
