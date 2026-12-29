@@ -77,3 +77,14 @@ AVD-KSV-0011
 # ------------------------------------------------------------------------------
 KSV018
 AVD-KSV-0018
+
+# ------------------------------------------------------------------------------
+# CVE-2026-139877: mysql2 SQL injection under NO_BACKSLASH_ESCAPES mode
+# ------------------------------------------------------------------------------
+# Why Ignored:
+# mysql2 3.24.4 is pulled in strictly as a transitive dependency of prisma 7.10.1
+# in backend/package-lock.json. This app uses PostgreSQL and has no MySQL usage
+# in backend/src or backend/prisma. Remove this entry once prisma ships
+# mysql2 >= 3.25.0.
+# ------------------------------------------------------------------------------
+CVE-2026-139877

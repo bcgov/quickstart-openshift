@@ -118,10 +118,9 @@ jobs:
           # the aquasecurity/trivy-action version changes, preventing DB schema crashes.
           key: ${{ runner.os }}-trivy-${{ hashFiles('.github/workflows/analysis.yml') }}
 
-      # Reports every severity to the Security tab for triage.  Findings are not a merge
-      # gate: advisories are published on their own schedule, not the contributor's, and
-      # committed secrets are already blocked at push time by GitHub secret scanning.
-      - name: Run Trivy vulnerability scanner in repo mode
+      # Reports every severity to the Security tab for triage. The blocking step below
+      # fails the job on fixable HIGH/CRITICAL findings (not listed in .github/.trivyignore).
+      - name: Run Trivy vulnerability scanner in repo mode (SARIF)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           format: "sarif"
@@ -152,6 +151,20 @@ jobs:
         with:
           category: "trivy"
           sarif_file: "trivy-results.sarif"
+
+      # Fail the build on fixable HIGH/CRITICAL findings so Analysis Results enforces Trivy.
+      # Lower severities remain advisory in the Security tab via the SARIF upload above.
+      - name: Fail on fixable HIGH/CRITICAL Trivy findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          ignore-unfixed: true
+          scan-type: "fs"
+          scanners: "vuln,secret,misconfig"
+          severity: "HIGH,CRITICAL"
+          trivyignores: ".github/.trivyignore"
+          cache-dir: .trivycache
+          skip-dirs: "**/node_modules,**/coverage,**/dist,.git"
+          exit-code: "1"
 
   # ==========================================================================
   # WARNING: This job acts as the required merge gate for this workflow.
